@@ -1,0 +1,21 @@
+<div class="bg-[#080808] rounded-[3rem] border border-white/5 overflow-auto min-h-[400px] p-6 custom-scrollbar relative shadow-inner">
+  <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 40px 40px;"></div>
+  <div class="inline-flex min-w-full justify-center relative z-10">
+    @if (hierarchy().length > 0) {
+      <div class="flex gap-6">
+        @for (root of hierarchy(); track root.id) {
+          <app-org-chart-node
+            [node]="root"
+            [level]="0"
+            (viewDetail)="viewDetail($event)"
+          ></app-org-chart-node>
+        }
+      </div>
+    } @else {
+      <div class="flex flex-col items-center text-slate-700 py-40">
+        <svg class="w-20 h-20 mb-6 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+        <p class="text-xl font-black uppercase tracking-[0.5em]">No Cluster Detected</p>
+      </div>
+    }
+  </div>
+</div>

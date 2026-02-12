@@ -1,0 +1,154 @@
+<div class="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+  <!-- Metrics Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+    @for (stat of metrics; track stat.label) {
+      <div
+        (click)="navigateTo(stat.id)"
+        class="bg-[#121212] p-8 rounded-[2rem] border-l-4 transition-all hover:translate-y-[-4px]"
+        [class]="stat.borderClass"
+        [class.cursor-pointer]="stat.id"
+        [class.hover:bg-white/[0.02]]="stat.id"
+      >
+        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] mb-3">{{ stat.label }}</p>
+        <p class="text-5xl font-bold tracking-tighter flex items-center gap-3" [style.color]="stat.color">
+          {{ stat.value }}
+          @if (stat.id) {
+            <svg class="w-5 h-5 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+          }
+        </p>
+      </div>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Distribution Visualization -->
+    <div class="lg:col-span-8 bg-[#121212] p-10 rounded-[2.5rem] border border-white/5 relative overflow-hidden group shadow-2xl">
+      <div class="absolute top-0 right-0 p-12 opacity-[0.02] pointer-events-none transition-opacity group-hover:opacity-[0.05]">
+        <svg class="w-64 h-64 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M11 2v20c-5.07 0-9.25-3.8-9.92-8.68L1 13h10v-2H1l.08-.32C1.75 5.8 5.93 2 11 2zm2 0c5.07 0 9.25 3.8 9.92 8.68l.08.32H13V2zm0 11h10l-.08.32C22.25 18.2 18.07 22 13 22V11z" /></svg>
+      </div>
+      <h3 class="text-xl font-bold mb-8 text-white flex items-center gap-3">
+        <span class="w-2 h-6 bg-blue-500 rounded-full"></span>
+        Segment Allocation Intelligence
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+        <div class="h-[320px] w-full flex items-center justify-center">
+          <svg viewBox="0 0 260 260" class="w-full h-full max-w-[260px] max-h-[260px]">
+            @for (segment of getPieSegments(); track segment.name) {
+              <path
+                [attr.d]="segment.path"
+                [attr.fill]="segment.fill"
+                [attr.stroke]="'none'"
+              />
+            }
+            <circle cx="130" cy="130" r="90" fill="#121212"/>
+          </svg>
+        </div>
+        <div class="space-y-4">
+          @for (d of deptStats; track d.name; let i = $index) {
+            <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.05] transition-all">
+              <div
+                class="w-3 h-3 rounded-full shadow-[0_0_8px_currentcolor]"
+                [style.backgroundColor]="pieColors[i % pieColors.length]"
+                [style.color]="pieColors[i % pieColors.length]"
+              ></div>
+              <div class="flex-1">
+                <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">{{ d.name }}</span>
+                <div class="w-full h-1 bg-white/5 rounded-full mt-1.5 overflow-hidden">
+                  <div
+                    class="h-full rounded-full"
+                    [style.width.%]="(d.value / employees().length) * 100"
+                    [style.backgroundColor]="pieColors[i % pieColors.length]"
+                  ></div>
+                </div>
+              </div>
+              <span class="text-sm text-white font-black">{{ d.value }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Sector Leadership List -->
+    <div class="lg:col-span-4 bg-[#121212] p-10 rounded-[2.5rem] border border-white/5 flex flex-col relative overflow-hidden shadow-2xl">
+      <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-400/5 blur-3xl pointer-events-none"></div>
+      <h3 class="text-xl font-bold mb-8 text-white flex items-center gap-3">
+        <span class="w-2 h-6 bg-yellow-400 rounded-full"></span>
+        Operating Authorities
+      </h3>
+      <div class="flex-1 space-y-6 overflow-auto pr-2 custom-scrollbar">
+        @if (deptLeads.length > 0) {
+          @for (lead of deptLeads; track lead.id) {
+            <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/5 group hover:border-yellow-400/20 transition-all">
+              <img [src]="lead.avatar" class="w-10 h-10 rounded-xl grayscale group-hover:grayscale-0 transition-all border border-white/10" alt="" />
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-bold text-white truncate">{{ lead.name }}</p>
+                <p class="text-[10px] text-slate-500 font-mono uppercase tracking-tighter truncate">{{ lead.role }}</p>
+              </div>
+              <div class="px-2 py-1 bg-white/5 rounded-lg border border-white/10">
+                <p class="text-[8px] font-black text-slate-400 uppercase tracking-tighter">{{ lead.department.substring(0, 3) }}</p>
+              </div>
+            </div>
+          }
+        } @else {
+          <p class="text-center text-slate-600 font-mono text-xs py-20 uppercase tracking-widest">No authorities listed</p>
+        }
+      </div>
+      <button
+        type="button"
+        (click)="navigateTo(ViewType.DIRECTORY)"
+        class="mt-8 w-full py-4 bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all"
+      >
+        Full Personnel Index
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin-only Trajectory Section -->
+  @if (isAdmin()) {
+    <div class="bg-[#121212] rounded-[2.5rem] border border-white/5 overflow-hidden shadow-2xl animate-in slide-in-from-bottom-10">
+      <div class="px-10 py-8 border-b border-white/5 flex justify-between items-center bg-[#151515]">
+        <h3 class="text-xl font-bold text-white flex items-center gap-3 uppercase tracking-tighter">
+          <span class="w-2 h-6 bg-purple-500 rounded-full"></span>
+          Administrative Trajectory
+        </h3>
+        <span class="text-[9px] font-black text-purple-400 uppercase px-4 py-1.5 bg-purple-500/10 rounded-full border border-purple-500/20">Secure Feed</span>
+      </div>
+      <div class="p-10">
+        <div class="space-y-8">
+          @for (emp of employees().slice(0, 3); track emp.id; let idx = $index) {
+            <div class="flex items-start gap-6 group">
+              <div class="relative pt-1">
+                <div
+                  class="w-3 h-3 rounded-full"
+                  [class.bg-green-500]="idx === 0"
+                  [class.shadow-[0_0_12px_rgba(34,197,94,0.5)]]="idx === 0"
+                  [class.bg-slate-700]="idx !== 0"
+                ></div>
+                @if (idx < 2) {
+                  <div class="absolute top-5 left-[5px] w-[1px] h-10 bg-gradient-to-b from-slate-700 to-transparent"></div>
+                }
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center gap-3">
+                  <img [src]="emp.avatar" class="w-8 h-8 rounded-full border border-white/10 grayscale group-hover:grayscale-0 transition-all" alt="" />
+                  <p class="text-sm font-bold text-slate-300 group-hover:text-white transition-colors">
+                    {{ emp.name }} <span class="text-slate-500 font-normal px-2">node updated in</span> <span class="text-purple-400 font-mono text-xs uppercase">{{ emp.department }}</span>
+                  </p>
+                </div>
+                <p class="text-[9px] text-slate-600 font-mono mt-1 ml-11 uppercase tracking-tighter">TIMESTAMP: {{ getTimestamp() }} | SECTOR: PRO_8.2</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Viewer-only Placeholder -->
+  @if (!isAdmin()) {
+    <div class="p-12 text-center border-2 border-dashed border-white/5 rounded-[2.5rem] bg-white/[0.01]">
+      <p class="text-[10px] font-black text-slate-600 uppercase tracking-[0.4em]">Administrative Log Obfuscated</p>
+      <p class="text-xs text-slate-700 mt-2 font-medium italic">Trajectory monitoring and system modification logs require SECURE_ADMIN clearance.</p>
+    </div>
+  }
+</div>

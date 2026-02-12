@@ -1,0 +1,165 @@
+@if (!user()) {
+  <app-login (onLogin)="handleLogin($event)"></app-login>
+} @else {
+  <div class="flex h-screen bg-[#050505] text-slate-100 selection:bg-yellow-500/30 font-sans">
+    <app-sidebar
+      [activeView]="activeView()"
+      (setActiveView)="setActiveView($event)"
+      [userRole]="user()!.role"
+    ></app-sidebar>
+
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+      <div class="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none"></div>
+      <div class="absolute bottom-[-10%] left-[-10%] w-[30%] h-[30%] bg-purple-600/10 blur-[120px] rounded-full pointer-events-none"></div>
+
+      <header class="h-20 flex items-center justify-between px-10 glass-panel border-b border-white/5 sticky top-0 z-20">
+        <div class="flex items-center gap-6">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
+              {{ viewTitle }}
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-6">
+          @if (isAdmin()) {
+            <button
+              type="button"
+              (click)="openAddModal()"
+              class="group relative flex items-center gap-2 bg-white text-black px-5 py-2.5 rounded-full font-bold transition-all hover:scale-105 active:scale-95 shadow-xl shadow-white/5 overflow-hidden"
+            >
+              <div class="absolute inset-0 bg-yellow-400 translate-y-full group-hover:translate-y-0 transition-transform duration-300 -z-10"></div>
+              <app-icon-add />
+              <span>Deploy Entry</span>
+            </button>
+          }
+
+          <div
+            class="flex items-center gap-4 pl-6 border-l border-white/10 group cursor-pointer relative"
+            (click)="handleLogout()"
+            title="Click to Logout"
+          >
+            <div class="text-right hidden sm:block">
+              <p class="text-sm font-bold leading-none">{{ user()!.name }}</p>
+              <p class="text-[10px] text-slate-500 font-mono mt-1 uppercase tracking-tighter">NODE_{{ user()!.id.toUpperCase() }}</p>
+            </div>
+            <div class="h-10 w-10 rounded-full p-0.5 bg-gradient-to-br from-yellow-400 via-blue-500 to-purple-600 relative overflow-hidden">
+              <div class="h-full w-full rounded-full bg-[#121212] flex items-center justify-center overflow-hidden">
+                <img [src]="user()!.avatar" class="opacity-80 grayscale hover:grayscale-0 transition-all" alt="User" />
+              </div>
+              <div class="absolute inset-0 bg-red-600/80 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all duration-300">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-auto custom-scrollbar relative z-10">
+        <div class="p-10 max-w-[1600px] mx-auto">
+          @switch (activeView()) {
+            @case ('DASHBOARD') {
+              <app-dashboard
+                [employees]="employees()"
+                (onNavigate)="setActiveView($event)"
+                [isAdmin]="isAdmin()"
+              ></app-dashboard>
+            }
+            @case ('DIRECTORY') {
+              <app-employee-directory
+                [employees]="employees()"
+                (onEdit)="handleEdit($event)"
+                (onDelete)="handleDelete($event)"
+                [canModify]="isAdmin()"
+                (onViewDetail)="setSelectedEmployee($event)"
+              ></app-employee-directory>
+            }
+            @case ('HIERARCHY') {
+              <app-org-chart
+                [employees]="employees()"
+                (onViewDetail)="setSelectedEmployee($event)"
+              ></app-org-chart>
+            }
+            @case ('DEPARTMENTS') {
+              <app-departments-view [employees]="employees()"></app-departments-view>
+            }
+            @default {
+              <app-dashboard
+                [employees]="employees()"
+                (onNavigate)="setActiveView($event)"
+                [isAdmin]="isAdmin()"
+              ></app-dashboard>
+            }
+          }
+        </div>
+      </div>
+    </main>
+
+    <!-- Personnel Detail Panel -->
+    @if (selectedEmployee()) {
+      <div class="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
+        <div class="bg-[#121212] w-full max-w-lg rounded-[3rem] border border-white/10 p-12 relative shadow-2xl">
+          <button type="button" (click)="setSelectedEmployee(null)" class="absolute top-8 right-8 text-slate-500 hover:text-white transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+          <div class="text-center">
+            <img [src]="selectedEmployee()!.avatar" class="w-32 h-32 rounded-[2rem] mx-auto mb-6 border-4 border-yellow-400/20 shadow-2xl" alt="" />
+            <h2 class="text-3xl font-black text-white tracking-tighter mb-1">{{ selectedEmployee()!.name }}</h2>
+            <p class="text-sm font-mono text-yellow-400 uppercase tracking-widest mb-6">{{ selectedEmployee()!.role }}</p>
+
+            <div class="grid grid-cols-2 gap-4 text-left">
+              <div class="bg-black/40 p-4 rounded-2xl border border-white/5">
+                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Division</p>
+                <p class="text-sm font-bold">{{ selectedEmployee()!.department }}</p>
+              </div>
+              <div class="bg-black/40 p-4 rounded-2xl border border-white/5">
+                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Join Date</p>
+                <p class="text-sm font-bold">{{ selectedEmployee()!.joinDate }}</p>
+              </div>
+              <div class="col-span-2 bg-black/40 p-4 rounded-2xl border border-white/5">
+                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Secure Contact</p>
+                <p class="text-sm font-bold font-mono text-xs">{{ selectedEmployee()!.email }}</p>
+              </div>
+            </div>
+
+            @if (selectedEmployee()!.bio) {
+              <div class="mt-6 text-left bg-blue-500/5 p-6 rounded-3xl border border-blue-500/10">
+                <p class="text-[9px] font-black text-blue-400 uppercase tracking-widest mb-2">Personnel Biography</p>
+                <p class="text-xs text-slate-400 leading-relaxed italic">"{{ selectedEmployee()!.bio }}"</p>
+              </div>
+            }
+
+            @if (isAdmin()) {
+              <div class="mt-8 flex gap-3">
+                <button
+                  type="button"
+                  (click)="handleEdit(selectedEmployee()!); setSelectedEmployee(null);"
+                  class="flex-1 py-4 bg-white/5 hover:bg-white/10 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all"
+                >
+                  Edit Record
+                </button>
+                <button
+                  type="button"
+                  (click)="handleDelete(selectedEmployee()!.id)"
+                  class="px-6 py-4 bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white rounded-2xl text-[10px] font-black transition-all"
+                >
+                  Purge
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (isModalOpen() && isAdmin()) {
+      <app-employee-modal
+        [isOpen]="isModalOpen()"
+        (onClose)="closeModal()"
+        (onSubmit)="handleAddEmployee($event)"
+        [employees]="employees()"
+        [editingEmployee]="editingEmployee()"
+      ></app-employee-modal>
+    }
+  </div>
+}

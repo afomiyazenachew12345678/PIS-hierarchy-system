@@ -1,0 +1,46 @@
+<div class="flex flex-col items-center">
+  <div
+    (click)="onViewDetail()"
+    class="relative p-4 rounded-[1.5rem] border transition-all hover:scale-105 hover:z-10 group bg-[#121212] min-w-[180px] text-center overflow-hidden cursor-pointer"
+    [style.borderColor]="color + '40'"
+    [style.boxShadow]="'0 0 30px ' + color + '10'"
+  >
+    <div class="absolute top-0 left-0 right-0 h-1" [style.backgroundColor]="color"></div>
+
+    <div class="relative mb-3">
+      <img [src]="node().avatar" class="w-12 h-12 rounded-xl mx-auto border-2 border-white/10 group-hover:border-white/30 transition-all object-cover grayscale group-hover:grayscale-0" alt="" />
+    </div>
+
+    <h4 class="text-sm font-black text-white group-hover:text-yellow-400 transition-colors uppercase tracking-tight">{{ node().name }}</h4>
+    <p class="text-[9px] text-slate-500 font-mono mb-2 uppercase tracking-widest">{{ node().role }}</p>
+
+    <div
+      class="inline-block px-3 py-0.5 rounded-full text-[8px] font-black uppercase tracking-tighter"
+      [style.backgroundColor]="color + '15'"
+      [style.color]="color"
+    >
+      {{ node().department }}
+    </div>
+  </div>
+
+  @if (node().subordinates.length > 0) {
+    <div class="flex flex-col items-center mt-6">
+      <div class="w-[2px] h-8 bg-gradient-to-b from-white/20 to-white/10"></div>
+      <div class="flex gap-6 items-start relative px-6">
+        @if (node().subordinates.length > 1) {
+          <div class="absolute top-0 left-[50%] right-[50%] -translate-x-1/2 w-full h-[2px] bg-white/10" style="left: 20%; right: 20%; width: auto;"></div>
+        }
+        @for (sub of node().subordinates; track sub.id) {
+          <div class="relative flex flex-col items-center pt-6">
+            <div class="absolute top-0 left-1/2 w-[2px] h-6 bg-white/10 -translate-x-1/2"></div>
+            <app-org-chart-node
+              [node]="sub"
+              [level]="level() + 1"
+              (viewDetail)="handleChildViewDetail($event)"
+            ></app-org-chart-node>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
